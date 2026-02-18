@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام اختبارات أ/ عبدالعزيز الفيفي</title>
+    <style>
+        :root { 
+            /* ألوان الموف الملكي الخفيف */
+            --primary-color: #512da8; /* موف ملكي عميق للعناوين */
+            --accent-color: #ffd700;  /* ذهبي للأزرار والتفاعل */
+            --bg-color: #f3e5f5;      /* خلفية الصفحة: موف فاتح جداً مريح للعين */
+            --card-bg: #ffffff;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            background-color: var(--bg-color); 
+            display: flex; 
+            justify-content: center; 
+            padding: 20px; 
+            line-height: 1.6; 
+            margin: 0;
+        }
+
+        .quiz-card { 
+            background: var(--card-bg); 
+            width: 100%; 
+            max-width: 900px; 
+            padding: 30px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(81, 45, 168, 0.1); 
+            border-top: 12px solid var(--primary-color); 
+        }
+
+        .header-info { 
+            text-align: center; 
+            border-bottom: 2px solid #ede7f6; 
+            margin-bottom: 20px; 
+            padding-bottom: 15px; 
+        }
+
+        .student-badge { 
+            background: #f3e5f5; 
+            color: var(--primary-color); 
+            padding: 8px 18px; 
+            border-radius: 25px; 
+            font-weight: bold; 
+            border: 1px solid #d1c4e9; 
+        }
+
+        .options-container { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 15px; 
+            margin-top: 20px; 
+        }
+
+        .option { 
+            padding: 18px; 
+            border: 2px solid #f3e5f5; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            font-weight: bold; 
+            text-align: center; 
+            background: #fcfaff; 
+            color: #4a148c;
+        }
+
+        .option:hover { 
+            border-color: var(--primary-color); 
+            background: #f3e5f5; 
+        }
+
+        .correct-opt { background: #e8f5e9 !important; border-color: #2e7d32 !important; color: #1b5e20; }
+        .wrong-opt { background: #ffebee !important; border-color: #c62828 !important; color: #b71c1c; }
+
+        .explanation-box { 
+            margin-top: 20px; 
+            padding: 15px; 
+            border-radius: 10px; 
+            background: #fff9c4; 
+            border-right: 6px solid var(--accent-color); 
+            display: none; 
+            font-size: 0.95rem; 
+        }
+
+        .btn { 
+            background: var(--primary-color); 
+            color: white; 
+            padding: 14px 40px; 
+            border: none; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-size: 1.1rem; 
+            font-weight: bold; 
+            transition: 0.3s; 
+            box-shadow: 0 4px 15px rgba(81, 45, 168, 0.3);
+        }
+
+        .btn:hover { background: #311b92; transform: translateY(-2px); }
+        .hidden { display: none; }
+        
+        input[type="text"] { 
+            width: 80%; 
+            padding: 15px; 
+            border: 2px solid #d1c4e9; 
+            border-radius: 12px; 
+            font-size: 1.1rem; 
+            text-align: center; 
+            outline: none; 
+            transition: 0.3s;
+        }
+        
+        input[type="text"]:focus { border-color: var(--primary-color); box-shadow: 0 0 10px rgba(81, 45, 168, 0.1); }
+
+        .protection-screen { text-align:center; margin-top:50px; padding:40px; border:10px solid #b71c1c; border-radius:20px; background:white; direction:rtl; }
+    </style>
+</head>
+<body id="main-body">
+
+<div class="quiz-card" id="content-card">
+    <div class="header-info">
+        <h2 style="margin:0; color: var(--primary-color);">ثانوية الأمير عبدالمجيد</h2>
+        <p id="author-signature" style="margin:5px 0; font-size: 1.2rem; color: #4a148c;">✨ أ / عبد العزيز الفيفي - ثانوية الأمير عبدالمجيد 🎓</p>
+        <h3 id="quiz-title" style="color: #6a1b9a;">اختبار القدرات اللفظي - استيعاب المقروء</h3>
+    </div>
+
+    <div id="start-page" style="text-align:center;">
+        <p style="font-size: 1.1rem; color: #555;">يرجى إدخال الاسم الثلاثي لبدء الاختبار</p>
+        <input type="text" id="studentName" placeholder="اسم الطالب">
+        <br><br>
+        <button class="btn" onclick="initQuiz()">ابدأ التحدي</button>
+    </div>
+
+    <div id="quiz-page" class="hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <div id="question-header" style="font-weight: bold; color: var(--primary-color); font-size: 1.1rem;"></div>
+            <div class="student-badge">الطالب: <span id="current-student-name"></span></div>
+        </div>
+        <div id="question-text" style="font-size: 1.4rem; text-align: center; margin-bottom: 25px; background: #f3e5f5; padding: 25px; border-radius: 15px; border: 1px solid #d1c4e9; color: #311b92;"></div>
+        <div id="options" class="options-container"></div>
+        <div id="explanation-area" class="explanation-box"></div>
+        <div style="text-align: center; margin-top: 25px;">
+            <button id="next-btn" class="btn hidden" onclick="loadNext()">السؤال التالي</button>
+        </div>
+    </div>
+
+    <div id="result-page" class="hidden">
+        <div style="text-align:center; padding: 25px; background: #f3e5f5; border-radius: 15px; margin-bottom: 20px;">
+            <h2 id="score-text" style="color: var(--primary-color); margin: 0;"></h2>
+            <p style="margin-top:10px; color:#4a148c; font-weight:bold;">تم الانتهاء من الاختبار بنجاح ✨</p>
+        </div>
+        <div style="text-align:center; margin-top:30px;">
+            <p style="color:#7b1fa2;">✨ أ / عبد العزيز الفيفي - ثانوية الأمير عبدالمجيد 🎓</p>
+            <button class="btn" onclick="location.reload()">إعادة الاختبار</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // نظام حماية الملكية الفكرية
+    (function protect() {
+        const sig = "✨ أ / عبد العزيز الفيفي - ثانوية الأمير عبدالمجيد 🎓";
+        setInterval(() => {
+            const currentSig = document.getElementById('author-signature');
+            if (!currentSig || !currentSig.innerText.includes(sig)) {
+                document.getElementById('main-body').innerHTML = `
+                    <div class="protection-screen">
+                        <h1 style="color:#b71c1c; font-size:2.5em;">⚠️ تنبيه خرق الملكية</h1>
+                        <p style="font-size:1.5em;">عذراً، لا يمكن تشغيل هذا الاختبار.</p>
+                        <p>هذا العمل ملك للأستاذ <b>عبدالعزيز الفيفي</b>. تم تعطيل الكود لحذف الحقوق.</p>
+                    </div>`;
+            }
+        }, 2000);
+    })();
+
+    // مصفوفة الأسئلة (نموذج 4 - استيعاب المقروء)
+    const questionsPool = [
+        { 
+            q: "النص: (تعتبر القراءة غذاءً للروح والعقل..)... ما هي الفكرة الرئيسية؟", 
+            c: "أهمية القراءة", 
+            e: "النص يركز على الفوائد المعنوية والذهنية للقراءة مما يجعلها ضرورة.", 
+            a: ["أهمية القراءة", "أنواع الكتب", "تاريخ المكتبات", "طرق الكتابة"] 
+        }
+    ];
+
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let sName = "";
+
+    function shuffle(arr) { return arr.sort(() => Math.random() - 0.5); }
+
+    function initQuiz() {
+        sName = document.getElementById('studentName').value;
+        if (!sName) { alert("لطفاً أدخل اسمك"); return; }
+        document.getElementById('current-student-name').innerText = sName;
+        document.getElementById('start-page').classList.add('hidden');
+        document.getElementById('quiz-page').classList.remove('hidden');
+        currentQuestions = shuffle([...questionsPool]);
+        loadNext();
+    }
+
+    function loadNext() {
+        if (currentIndex >= currentQuestions.length) { showResult(); return; }
+        const qData = currentQuestions[currentIndex];
+        document.getElementById('question-header').innerText = `السؤال ${currentIndex + 1} من ${currentQuestions.length}`;
+        document.getElementById('question-text').innerText = qData.q;
+        document.getElementById('explanation-area').style.display = 'none';
+        document.getElementById('next-btn').classList.add('hidden');
+        
+        const optsDiv = document.getElementById('options');
+        optsDiv.innerHTML = '';
+        
+        shuffle([...qData.a]).forEach(opt => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.innerText = opt;
+            div.onclick = () => check(opt, div, qData);
+            optsDiv.appendChild(div);
+        });
+    }
+
+    function check(sel, el, qData) {
+        const options = document.querySelectorAll('.option');
+        options.forEach(o => o.onclick = null);
+        const expArea = document.getElementById('explanation-area');
+        expArea.style.display = 'block';
+        
+        if (sel === qData.c) {
+            el.classList.add('correct-opt');
+            expArea.innerHTML = `<b style="color:#2e7d32;">✔ إجابة صحيحة</b><br>${qData.e}<br>✨ أ / عبد العزيز الفيفي - ثانوية الأمير عبدالمجيد 🎓`;
+            score++;
+        } else {
+            el.classList.add('wrong-opt');
+            expArea.innerHTML = `<b style="color:#c62828;">✘ إجابة خاطئة</b><br>الصحيح: <b>${qData.c}</b><br>${qData.e}<br>✨ أ / عبد العزيز الفيفي - ثانوية الأمير عبدالمجيد 🎓`;
+            options.forEach(o => { if(o.innerText === qData.c) o.classList.add('correct-opt'); });
+        }
+        document.getElementById('next-btn').classList.remove('hidden');
+        currentIndex++;
+    }
+
+    function showResult() {
+        document.getElementById('quiz-page').classList.add('hidden');
+        document.getElementById('result-page').classList.remove('hidden');
+        document.getElementById('score-text').innerText = `درجة الطالب (${sName}): ${score} من ${currentQuestions.length}`;
+    }
+</script>
+</body>
+</html>
